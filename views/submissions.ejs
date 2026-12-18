@@ -1,0 +1,51 @@
+<%- include("partials/header") %>
+
+<h1 style="margin-bottom:4px;">Stored Submissions</h1>
+<p style="color:#6b7280;margin-bottom:16px;">Total: <strong id="total"><%= submissions.length %></strong> (kept in server memory until restart)</p>
+
+<% if (submissions.length === 0) { %>
+  <div class="card">No submissions yet. <a href="/">Register someone</a>.</div>
+<% } else { %>
+  <input type="text" id="search" placeholder="Search by name, email, country or skill..." style="margin-bottom:14px;" />
+  <div class="table-wrap">
+    <table id="subTable">
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Mobile</th><th>Age</th><th>Country</th><th>Skills</th><th>Rating</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% submissions.forEach(function (s) { %>
+          <tr>
+            <td><%= s.id %></td>
+            <td><%= s.name %></td>
+            <td><%= s.email %></td>
+            <td><%= s.phone %></td>
+            <td><%= s.age %></td>
+            <td><%= s.country %></td>
+            <td><% s.skills.forEach(function (k) { %><span class="tag"><%= k %></span><% }); %></td>
+            <td><%= s.rating %>/5</td>
+            <td>
+              <form action="/delete/<%= s.id %>" method="POST" onsubmit="return confirm('Delete this submission?');">
+                <button type="submit" class="btn danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Inline JavaScript: live table filter -->
+  <script>
+    document.getElementById("search").addEventListener("input", function () {
+      var q = this.value.toLowerCase(), shown = 0;
+      document.querySelectorAll("#subTable tbody tr").forEach(function (row) {
+        var match = row.textContent.toLowerCase().indexOf(q) !== -1;
+        row.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      document.getElementById("total").textContent = shown;
+    });
+  </script>
+<% } %>
+
+<%- include("partials/footer") %>

@@ -1,0 +1,24 @@
+<%- include("partials/header") %>
+
+<div class="card" style="border-left:6px solid #16a34a;">
+  <h1 style="color:#166534;margin-bottom:4px;">Registration successful, <%= entry.name %>!</h1>
+  <p style="color:#6b7280;">The server validated your data and saved it to temporary storage.</p>
+</div>
+
+<div class="card">
+  <p><strong>ID:</strong> <%= entry.id %></p>
+  <p><strong>Email:</strong> <%= entry.email %></p>
+  <p><strong>Mobile:</strong> <%= entry.phone %></p>
+  <p><strong>Date of birth:</strong> <%= entry.dob %> (age <%= entry.age %>)</p>
+  <p><strong>Gender:</strong> <%= entry.gender %></p>
+  <p><strong>Country:</strong> <%= entry.country %></p>
+  <p><strong>Skills:</strong> <% entry.skills.forEach(function (s) { %><span class="tag"><%= s %></span><% }); %></p>
+  <p><strong>Rating:</strong> <%= entry.rating %>/5</p>
+  <p><strong>Comments:</strong> <%= entry.comments || "—" %></p>
+  <p><strong>Submitted:</strong> <%= entry.submittedAt %></p>
+</div>
+
+<a class="btn" href="/">Register another</a>
+<a class="btn secondary" href="/submissions" style="margin-left:8px;">View all submissions</a>
+
+<%- include("partials/footer") %>

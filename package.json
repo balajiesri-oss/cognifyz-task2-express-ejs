@@ -1,0 +1,13 @@
+{
+  "name": "cognifyz-task2-express-ejs",
+  "version": "1.0.0",
+  "description": "Cognifyz Full Stack Internship - Task 2: Inline styles, client-side JS validation, server-side validation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.19.2"
+  }
+}

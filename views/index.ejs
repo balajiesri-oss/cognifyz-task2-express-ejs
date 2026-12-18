@@ -1,0 +1,270 @@
+<%- include("partials/header") %>
+
+<h1 style="margin-bottom:4px;">Registration Form</h1>
+<p style="color:#6b7280;margin-bottom:18px;">Validated in the browser (inline JavaScript) and again on the server.</p>
+
+<% const errorList = Object.values(errors); %>
+<% if (errorList.length > 0) { %>
+  <div class="alert" id="serverErrors">
+    <strong>The server rejected your submission (<%= errorList.length %> problem<%= errorList.length > 1 ? "s" : "" %>):</strong>
+    <ul><% errorList.forEach(function (e) { %><li><%= e %></li><% }); %></ul>
+  </div>
+<% } %>
+
+<form action="/submit" method="POST" class="card" id="regForm" novalidate>
+
+  <div class="row">
+    <div class="field">
+      <label class="lbl" for="name">Full name</label>
+      <input type="text" id="name" name="name" value="<%= values.name || '' %>" class="<%= errors.name ? 'invalid' : '' %>" />
+      <span class="err" id="err-name"><%= errors.name || '' %></span>
+    </div>
+    <div class="field">
+      <label class="lbl" for="email">Email</label>
+      <input type="email" id="email" name="email" value="<%= values.email || '' %>" class="<%= errors.email ? 'invalid' : '' %>" />
+      <span class="err" id="err-email"><%= errors.email || '' %></span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label class="lbl" for="phone">Mobile number</label>
+      <input type="tel" id="phone" name="phone" placeholder="10-digit number" value="<%= values.phone || '' %>" class="<%= errors.phone ? 'invalid' : '' %>" />
+      <span class="err" id="err-phone"><%= errors.phone || '' %></span>
+    </div>
+    <div class="field">
+      <label class="lbl" for="dob">Date of birth</label>
+      <input type="date" id="dob" name="dob" value="<%= values.dob || '' %>" class="<%= errors.dob ? 'invalid' : '' %>" />
+      <span class="err" id="err-dob"><%= errors.dob || '' %></span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <span class="lbl" style="display:block;font-weight:600;margin-bottom:6px;">Gender</span>
+      <div class="choices" id="gender-group">
+        <% GENDERS.forEach(function (g) { %>
+          <label><input type="radio" name="gender" value="<%= g %>" <%= values.gender === g ? "checked" : "" %> /> <%= g %></label>
+        <% }); %>
+      </div>
+      <span class="err" id="err-gender"><%= errors.gender || '' %></span>
+    </div>
+    <div class="field">
+      <label class="lbl" for="country">Country</label>
+      <select id="country" name="country" class="<%= errors.country ? 'invalid' : '' %>">
+        <option value="">-- Select --</option>
+        <% COUNTRIES.forEach(function (c) { %>
+          <option value="<%= c %>" <%= values.country === c ? "selected" : "" %>><%= c %></option>
+        <% }); %>
+      </select>
+      <span class="err" id="err-country"><%= errors.country || '' %></span>
+    </div>
+  </div>
+
+  <div class="field">
+    <span class="lbl" style="display:block;font-weight:600;margin-bottom:6px;">Skills (pick at least one)</span>
+    <div class="choices" id="skills-group">
+      <% SKILLS.forEach(function (s) { %>
+        <label><input type="checkbox" name="skills" value="<%= s %>" <%= (values.skills || []).includes(s) ? "checked" : "" %> /> <%= s %></label>
+      <% }); %>
+    </div>
+    <span class="err" id="err-skills"><%= errors.skills || '' %></span>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label class="lbl" for="password">Password</label>
+      <input type="password" id="password" name="password" class="<%= errors.password ? 'invalid' : '' %>" />
+      <!-- Strength meter: its width and colour are set with inline styles by the script below -->
+      <div style="height:6px;background:#e5e7eb;border-radius:4px;margin-top:6px;overflow:hidden;">
+        <div id="strengthBar" style="height:100%;width:0;background:#dc2626;transition:width .25s, background .25s;"></div>
+      </div>
+      <small id="strengthText" style="color:#6b7280;"></small>
+      <span class="err" id="err-password"><%= errors.password || '' %></span>
+    </div>
+    <div class="field">
+      <label class="lbl" for="confirm">Confirm password</label>
+      <input type="password" id="confirm" name="confirm" class="<%= errors.confirm ? 'invalid' : '' %>" />
+      <label style="font-size:.85rem;color:#6b7280;display:block;margin-top:6px;">
+        <input type="checkbox" id="showPw" /> Show passwords
+      </label>
+      <span class="err" id="err-confirm"><%= errors.confirm || '' %></span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl" for="rating">How would you rate this course? <strong id="ratingOut" style="color:#4f46e5;"><%= values.rating || 3 %></strong>/5</label>
+    <input type="range" id="rating" name="rating" min="1" max="5" step="1" value="<%= values.rating || 3 %>" style="width:100%;" />
+    <span class="err" id="err-rating"><%= errors.rating || '' %></span>
+  </div>
+
+  <div class="field">
+    <label class="lbl" for="comments">Comments (optional)</label>
+    <textarea id="comments" name="comments" rows="4" class="<%= errors.comments ? 'invalid' : '' %>"><%= values.comments || '' %></textarea>
+    <small id="counter" style="color:#6b7280;">0 / 300</small>
+    <span class="err" id="err-comments"><%= errors.comments || '' %></span>
+  </div>
+
+  <div class="field">
+    <label><input type="checkbox" id="terms" name="terms" <%= values.terms === "on" ? "checked" : "" %> /> I accept the terms and conditions</label>
+    <span class="err" id="err-terms"><%= errors.terms || '' %></span>
+  </div>
+
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <button type="submit">Register</button>
+    <button type="reset" class="btn secondary" id="resetBtn">Reset</button>
+  </div>
+
+  <!-- Demo tool: turn off browser checks so you can see the SERVER validation messages -->
+  <label style="display:block;margin-top:18px;font-size:.85rem;color:#6b7280;">
+    <input type="checkbox" id="skipClient" /> Demo: skip client-side validation (shows server-side errors)
+  </label>
+</form>
+
+<!-- Inline JavaScript: client-side validation and interaction -->
+<script>
+(function () {
+  var form = document.getElementById("regForm");
+  var $ = function (id) { return document.getElementById(id); };
+
+  // One rule per field. Each returns an error message, or "" when the value is fine.
+  var rules = {
+    name: function () {
+      var v = $("name").value.trim();
+      if (v.length < 2 || v.length > 50) return "Name must be 2-50 characters.";
+      if (!/^[A-Za-z][A-Za-z .'-]*$/.test(v)) return "Name can contain only letters, spaces, . ' and -";
+      return "";
+    },
+    email: function () {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("email").value.trim()) ? "" : "Enter a valid email address.";
+    },
+    phone: function () {
+      var v = $("phone").value.replace(/[\s-]/g, "");
+      return /^[6-9]\d{9}$/.test(v) ? "" : "Enter a valid 10-digit mobile number starting with 6-9.";
+    },
+    dob: function () {
+      var v = $("dob").value;
+      if (!v) return "Select a valid date of birth.";
+      var d = new Date(v), now = new Date();
+      var age = now.getFullYear() - d.getFullYear();
+      var m = now.getMonth() - d.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+      if (age < 13) return "You must be at least 13 years old.";
+      if (age > 100) return "Please enter a realistic date of birth.";
+      return "";
+    },
+    gender: function () {
+      return form.querySelector('input[name="gender"]:checked') ? "" : "Please select a gender.";
+    },
+    country: function () { return $("country").value ? "" : "Please select a country."; },
+    skills: function () {
+      return form.querySelector('input[name="skills"]:checked') ? "" : "Select at least one skill.";
+    },
+    password: function () {
+      var v = $("password").value;
+      if (v.length < 8) return "Password must be at least 8 characters.";
+      if (!/[A-Z]/.test(v) || !/[a-z]/.test(v) || !/\d/.test(v)) return "Password needs an uppercase letter, a lowercase letter and a number.";
+      return "";
+    },
+    confirm: function () {
+      return $("confirm").value === $("password").value && $("confirm").value !== "" ? "" : "Passwords do not match.";
+    },
+    comments: function () {
+      return $("comments").value.trim().length <= 300 ? "" : "Comments can be at most 300 characters.";
+    },
+    terms: function () { return $("terms").checked ? "" : "You must accept the terms."; }
+  };
+
+  // Show or clear the message for one field and colour its border with inline styles/classes
+  function check(field) {
+    var msg = rules[field]();
+    $("err-" + field).textContent = msg;
+    var input = $(field);
+    if (input && input.classList) {
+      input.classList.toggle("invalid", msg !== "");
+      input.classList.toggle("valid", msg === "" && input.value !== "");
+    }
+    return msg === "";
+  }
+
+  // Validate as the user types / leaves a field
+  ["name", "email", "phone", "dob", "country", "password", "confirm", "comments"].forEach(function (f) {
+    $(f).addEventListener("blur", function () { check(f); });
+    $(f).addEventListener("input", function () {
+      if ($("err-" + f).textContent) check(f);
+      if (f === "password" && $("confirm").value) check("confirm");
+    });
+  });
+  form.querySelectorAll('input[name="gender"]').forEach(function (r) { r.addEventListener("change", function () { check("gender"); }); });
+  form.querySelectorAll('input[name="skills"]').forEach(function (c) { c.addEventListener("change", function () { check("skills"); }); });
+  $("terms").addEventListener("change", function () { check("terms"); });
+
+  // Password strength meter (sets inline style on the bar)
+  $("password").addEventListener("input", function () {
+    var v = this.value, score = 0;
+    if (v.length >= 8) score++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+    if (/\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    var levels = [
+      { w: "0%", c: "#dc2626", t: "" },
+      { w: "25%", c: "#dc2626", t: "Weak" },
+      { w: "50%", c: "#f59e0b", t: "Fair" },
+      { w: "75%", c: "#84cc16", t: "Good" },
+      { w: "100%", c: "#16a34a", t: "Strong" }
+    ];
+    var l = v ? levels[score] : levels[0];
+    $("strengthBar").style.width = l.w;
+    $("strengthBar").style.background = l.c;
+    $("strengthText").textContent = l.t;
+  });
+
+  // Show / hide passwords
+  $("showPw").addEventListener("change", function () {
+    var type = this.checked ? "text" : "password";
+    $("password").type = type;
+    $("confirm").type = type;
+  });
+
+  // Live rating value
+  $("rating").addEventListener("input", function () { $("ratingOut").textContent = this.value; });
+
+  // Character counter for comments (turns red over the limit)
+  function updateCounter() {
+    var n = $("comments").value.length;
+    $("counter").textContent = n + " / 300";
+    $("counter").style.color = n > 300 ? "#dc2626" : "#6b7280";
+  }
+  $("comments").addEventListener("input", updateCounter);
+  updateCounter();
+
+  // On submit: run every rule; block the request if anything is wrong
+  form.addEventListener("submit", function (e) {
+    if ($("skipClient").checked) return; // demo mode: let the server validate
+    var firstBad = null;
+    Object.keys(rules).forEach(function (f) {
+      if (!check(f) && !firstBad) firstBad = f;
+    });
+    if (firstBad) {
+      e.preventDefault();
+      var target = $(firstBad) || $(firstBad + "-group");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+
+  // Reset also clears messages and colours
+  $("resetBtn").addEventListener("click", function () {
+    setTimeout(function () {
+      document.querySelectorAll(".err").forEach(function (s) { s.textContent = ""; });
+      document.querySelectorAll(".invalid, .valid").forEach(function (i) { i.classList.remove("invalid", "valid"); });
+      $("strengthBar").style.width = "0";
+      $("strengthText").textContent = "";
+      $("ratingOut").textContent = $("rating").value;
+      updateCounter();
+      var box = $("serverErrors"); if (box) box.style.display = "none";
+    }, 0);
+  });
+})();
+</script>
+
+<%- include("partials/footer") %>
